@@ -17,17 +17,19 @@ const currentLevelId = computed(() => {
 </script>
 
 <template>
-  <main class="play-container">
+  <div class="play-container">
     <GameCanvas :initial-level-id="currentLevelId" />
-  </main>
+  </div>
 </template>
 
 <style scoped>
 .play-container {
   width: 100%;
+  height: 100%;
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 4px 0;
+  overflow: hidden;
 }
 </style>

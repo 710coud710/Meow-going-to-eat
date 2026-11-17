@@ -52,34 +52,35 @@ const targetChar = computed(() => props.activeChar?.toUpperCase() || '')
 .virtual-keyboard {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: clamp(3px, 0.7vh, 6px);
   background: color-mix(in srgb, var(--shell) 88%, white 12%);
-  padding: 10px 16px;
-  border-radius: 18px;
+  padding: clamp(6px, 1vh, 10px) clamp(10px, 1.8vw, 16px);
+  border-radius: 16px;
   backdrop-filter: blur(8px);
   border: 1px solid var(--card-border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-  max-width: 620px;
+  max-width: min(620px, 98vw);
+  max-height: 100%;
   margin: 0 auto;
 }
 
 .kb-row {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: clamp(3px, 0.5vw, 6px);
 }
 
 .kb-key {
   position: relative;
-  width: 44px;
-  height: 42px;
-  border-radius: 8px;
+  width: clamp(28px, 4vw, 44px);
+  height: clamp(30px, 5.5vh, 42px);
+  border-radius: 7px;
   background: color-mix(in srgb, var(--shell) 75%, white 25%);
   border: 1px solid var(--card-border);
   color: var(--ink);
   font-family: inherit;
   font-weight: 800;
-  font-size: 14px;
+  font-size: clamp(11px, 1.8vh, 14px);
   display: flex;
   align-items: center;
   justify-content: center;

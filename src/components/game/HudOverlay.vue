@@ -9,6 +9,7 @@ import {
   Play,
   Pause,
   RotateCcw,
+  Keyboard,
 } from '@lucide/vue'
 import FigmaFish from '../icons/FigmaFish.vue'
 
@@ -21,6 +22,8 @@ const emit = defineEmits<{
   (e: 'togglePause'): void
   (e: 'toggleSound'): void
   (e: 'selectLevel'): void
+  (e: 'toggleKeyboard'): void
+  (e: 'restart'): void
 }>()
 
 const store = useGameStore()
@@ -98,11 +101,34 @@ const store = useGameStore()
         <button
           class="hud-btn pause-toggle"
           @click="emit('togglePause')"
-          :title="isPaused ? 'Tiếp tục' : 'Tạm dừng'"
+          :title="isPaused ? 'Tiếp tục' : 'Tạm dừng (ESC)'"
           :aria-label="isPaused ? 'Tiếp tục' : 'Tạm dừng'"
         >
           <Play v-if="isPaused" :size="15" class="play-svg" />
           <Pause v-else :size="15" />
+        </button>
+
+        <!-- Virtual Keyboard Toggle (Đã chuyển lên cạnh pause & volume) -->
+        <button
+          class="hud-action-btn"
+          :class="{ active: store.showVirtualKeyboard }"
+          @click="emit('toggleKeyboard')"
+          :title="store.showVirtualKeyboard ? 'Ẩn phím ảo' : 'Hiện phím ảo'"
+          :aria-label="store.showVirtualKeyboard ? 'Ẩn phím ảo' : 'Hiện phím ảo'"
+        >
+          <Keyboard :size="14" />
+          <span class="hud-btn-text">{{ store.showVirtualKeyboard ? 'Ẩn Phím' : 'Phím Ảo' }}</span>
+        </button>
+
+        <!-- Restart Game Button (Đã chuyển lên cạnh pause & volume) -->
+        <button
+          class="hud-action-btn reset-btn"
+          @click="emit('restart')"
+          title="Chơi lại ván này"
+          aria-label="Chơi lại"
+        >
+          <RotateCcw :size="13" />
+          <span class="hud-btn-text">Chơi lại</span>
         </button>
       </div>
     </div>
@@ -124,12 +150,12 @@ const store = useGameStore()
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--shell) 85%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--shell) 88%, transparent);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--card-border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
   pointer-events: auto;
 }
 
@@ -244,7 +270,7 @@ const store = useGameStore()
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .combo-pill {
@@ -313,6 +339,42 @@ const store = useGameStore()
   fill: currentColor;
 }
 
+/* Top Action Buttons (Keyboard & Restart) */
+.hud-action-btn {
+  height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--shell) 88%, white 12%);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.hud-action-btn:hover {
+  background: var(--shell);
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
+}
+
+.hud-action-btn.active {
+  border-color: var(--btn-primary);
+  color: var(--btn-primary);
+  background: color-mix(in srgb, var(--btn-primary) 12%, var(--shell));
+}
+
+.hud-action-btn.reset-btn:hover {
+  border-color: #d47a52;
+  color: #d47a52;
+}
+
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
@@ -320,6 +382,17 @@ const store = useGameStore()
 
 .animate-bounce {
   animation: bounce 0.6s infinite ease-in-out;
+}
+
+@media (max-width: 900px) {
+  .hud-btn-text {
+    display: none;
+  }
+  .hud-action-btn {
+    padding: 0;
+    width: 32px;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 768px) {

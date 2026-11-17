@@ -57,6 +57,11 @@ body.night {
   background: radial-gradient(circle at 84% 5%, rgba(87, 120, 111, 0.2), transparent 28%), var(--shell);
 }
 
+body.in-game-active {
+  overflow: hidden;
+  height: 100vh;
+}
+
 #app {
   width: 100%;
   min-height: 100vh;

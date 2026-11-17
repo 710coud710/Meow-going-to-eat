@@ -53,14 +53,10 @@ export class GameEngine {
   }
 
   public resize() {
-    const rect = this.canvas.parentElement?.getBoundingClientRect()
-    const width = rect ? Math.min(rect.width, 1000) : 1000
-    const height = 560
+    this.canvas.width = 1000
+    this.canvas.height = 560
 
-    this.canvas.width = width
-    this.canvas.height = height
-
-    this.groundY = Math.round(height * (452 / 560))
+    this.groundY = 452
     if (this.cat) {
       this.cat.setGround(this.groundY)
     }

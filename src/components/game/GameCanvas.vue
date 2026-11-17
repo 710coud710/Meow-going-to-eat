@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { GameEngine } from '../../engine/GameEngine'
 import { soundManager } from '../../engine/SoundManager'
@@ -9,11 +9,8 @@ import { useGameStore } from '../../stores/gameStore'
 import {
   Play,
   Pause,
-  RotateCcw,
   SlidersHorizontal,
-  Keyboard,
 } from '@lucide/vue'
-import FigmaPaw from '../icons/FigmaPaw.vue'
 import { Button } from '../ui/button'
 
 import HudOverlay from './HudOverlay.vue'
@@ -26,6 +23,7 @@ const props = defineProps<{
 
 const router = useRouter()
 const store = useGameStore()
+const containerRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let engine: GameEngine | null = null
 
@@ -117,6 +115,10 @@ function toggleSound() {
   soundManager.setEnabled(store.soundEnabled)
 }
 
+function handleToggleKeyboard() {
+  store.toggleVirtualKeyboard()
+}
+
 function onWindowResize() {
   if (engine) {
     engine.resize()
@@ -130,6 +132,15 @@ watch(
     if (engine) {
       engine.cat.isNight = val
     }
+  }
+)
+
+// Tự động scale và cập nhật engine khi bật/tắt phím ảo
+watch(
+  () => store.showVirtualKeyboard,
+  async () => {
+    await nextTick()
+    onWindowResize()
   }
 )
 
@@ -166,8 +177,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="game-container">
-    <!-- Figma Game Card -->
+  <div
+    ref="containerRef"
+    class="game-container"
+    :class="{ 'has-keyboard': store.showVirtualKeyboard }"
+  >
+    <!-- Game Card Screen -->
     <section class="game-card" aria-label="Màn chơi của Miu">
       <div class="game-world">
         <!-- Top HUD Overlay -->
@@ -176,6 +191,8 @@ onUnmounted(() => {
           :is-paused="isPaused"
           @toggle-pause="togglePause"
           @toggle-sound="toggleSound"
+          @toggle-keyboard="handleToggleKeyboard"
+          @restart="restartGame"
           @select-level="goBackHome"
         />
 
@@ -205,61 +222,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- Figma Bottom Controls Bar -->
-    <footer class="controls">
-      <div class="controls-right">
-        <!-- Skin selector -->
-        <!-- <div class="skin-selector">
-          <span class="label">
-            <FigmaPaw :size="14" color="var(--btn-primary)" />
-            <span>Mèo:</span>
-          </span>
-          <button
-            class="skin-btn"
-            :class="{ active: store.catSkin === 'orange' }"
-            @click="store.setSkin('orange'); if (engine) engine.cat.skin = 'orange'"
-            title="Mèo Vàng"
-          >
-            <span class="dot dot-orange"></span>
-            <span>Vàng</span>
-          </button>
-          <button
-            class="skin-btn"
-            :class="{ active: store.catSkin === 'black' }"
-            @click="store.setSkin('black'); if (engine) engine.cat.skin = 'black'"
-            title="Mèo Đen"
-          >
-            <span class="dot dot-black"></span>
-            <span>Đen</span>
-          </button>
-          <button
-            class="skin-btn"
-            :class="{ active: store.catSkin === 'white' }"
-            @click="store.setSkin('white'); if (engine) engine.cat.skin = 'white'"
-            title="Mèo Trắng"
-          >
-            <span class="dot dot-white"></span>
-            <span>Trắng</span>
-          </button>
-        </div> -->
-
-        <button
-          class="ctrl-btn"
-          @click="store.toggleVirtualKeyboard()"
-          :title="store.showVirtualKeyboard ? 'Ẩn phím ảo' : 'Hiện phím ảo'"
-        >
-          <Keyboard :size="14" />
-          <span>{{ store.showVirtualKeyboard ? 'Ẩn Phím' : 'Phím Ảo' }}</span>
-        </button>
-
-        <button class="reset-button" @click="restartGame">
-          <RotateCcw :size="14" />
-          <span>CHƠI LẠI</span>
-        </button>
-      </div>
-    </footer>
-
-    <!-- Virtual Keyboard for 10-finger typing guide -->
+    <!-- Virtual Keyboard (Hiển thị 30% chiều dọc bên dưới khi bật) -->
     <div v-if="store.showVirtualKeyboard" class="keyboard-wrapper">
       <VirtualKeyboard :active-char="activeChar" />
     </div>
@@ -276,32 +239,103 @@ onUnmounted(() => {
 <style scoped>
 .game-container {
   width: 100%;
+  height: 100%;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Figma Game Card */
+/* Card Game */
 .game-card {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--card-border);
-  border-radius: 24px;
-  box-shadow: 0 22px 60px rgba(80, 65, 32, 0.12);
-  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(80, 65, 32, 0.12);
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   background: var(--sky);
+  aspect-ratio: 1000 / 560;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .night .game-card {
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================================
+   1. BÌNH THƯỜNG ẨN BÀN PHÍM:
+   Scale toàn bộ màn hình, tối ưu hết không gian, ko mất chiều ngang dọc.
+   ========================================================================= */
+.game-container:not(.has-keyboard) {
+  justify-content: center;
+}
+
+.game-container:not(.has-keyboard) .game-card {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+@media (max-aspect-ratio: 1000/560) {
+  .game-container:not(.has-keyboard) .game-card {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+  }
+}
+
+/* =========================================================================
+   2. BẬT BÀN PHÍM:
+   Màn hình game giữ tỉ lệ, thu nhỏ lại ~70% dịch lên trên.
+   30% chiều dọc bên dưới là phần hiển thị của bàn phím.
+   ========================================================================= */
+.game-container.has-keyboard {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-container.has-keyboard .game-card {
+  height: calc(70% - 6px);
+  max-height: calc(70% - 6px);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1000 / 560;
+  flex-shrink: 0;
+}
+
+@media (max-aspect-ratio: 1000/560) {
+  .game-container.has-keyboard .game-card {
+    width: 100%;
+    height: auto;
+    max-height: calc(70% - 6px);
+  }
+}
+
+.game-container.has-keyboard .keyboard-wrapper {
+  height: calc(30% - 4px);
+  max-height: calc(30% - 4px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  animation: slideUp 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .game-world {
   position: relative;
   width: 100%;
+  height: 100%;
   aspect-ratio: 1000 / 560;
-  max-height: calc(100vh - 190px);
-  min-height: 420px;
   overflow: hidden;
   isolation: isolate;
   background: linear-gradient(var(--sky), var(--sky-bottom));
@@ -332,32 +366,32 @@ onUnmounted(() => {
 .pause-box {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  padding: 28px 36px;
-  border-radius: 24px;
+  padding: 24px 32px;
+  border-radius: 22px;
   text-align: center;
   color: var(--ink);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 420px;
+  max-width: 400px;
 }
 
 .pause-icon-wrap {
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--btn-primary) 15%, transparent);
   border: 1px solid var(--card-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   color: var(--btn-primary);
 }
 
 .pause-box h2 {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
   margin: 0 0 6px 0;
   letter-spacing: 0.05em;
@@ -366,7 +400,7 @@ onUnmounted(() => {
 .pause-box p {
   font-size: 13px;
   color: var(--muted);
-  margin: 0 0 18px 0;
+  margin: 0 0 16px 0;
 }
 
 .pause-actions {
@@ -375,167 +409,14 @@ onUnmounted(() => {
   justify-content: center;
 }
 
-/* Figma Controls */
-.controls {
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--muted);
-  font-family: inherit;
-}
-
-.hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.hint-text {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.key {
-  min-width: 26px;
-  height: 25px;
-  padding: 0 7px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--shell) 80%, white 10%);
-  box-shadow: 0 2px 0 var(--card-border);
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.key.wide {
-  min-width: 52px;
-}
-
-.divider {
-  width: 1px;
-  height: 20px;
-  margin: 0 6px;
-  background: var(--card-border);
-}
-
-.controls-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.skin-selector {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.skin-selector .label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.skin-btn {
-  background: color-mix(in srgb, var(--shell) 80%, white 10%);
-  border: 1px solid var(--card-border);
-  color: var(--ink);
-  padding: 3px 8px;
-  border-radius: 9999px;
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.dot-orange { background: #f59e0b; }
-.dot-black { background: #475569; }
-.dot-white { background: #f8fafc; border: 1px solid #cbd5e1; }
-
-.skin-btn:hover {
-  border-color: var(--btn-primary);
-  transform: translateY(-1px);
-}
-
-.skin-btn.active {
-  border-color: var(--btn-primary);
-  color: var(--btn-primary);
-  background: color-mix(in srgb, var(--btn-primary) 12%, var(--shell));
-}
-
-.ctrl-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--card-border);
-  background: color-mix(in srgb, var(--shell) 80%, white 10%);
-  color: var(--ink);
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.ctrl-btn:hover {
-  border-color: var(--btn-primary);
-  transform: translateY(-1px);
-}
-
-.reset-button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  color: var(--muted);
-  background: transparent;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: color 0.2s ease;
-  font-family: inherit;
-}
-
-.reset-button:hover {
-  color: var(--ink);
-}
-
-.keyboard-wrapper {
-  margin-top: 4px;
-}
-
-@media (max-width: 768px) {
-  .controls {
-    flex-direction: column;
-    height: auto;
-    gap: 10px;
-    align-items: flex-start;
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
-  .hint-text {
-    display: none;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 </style>
