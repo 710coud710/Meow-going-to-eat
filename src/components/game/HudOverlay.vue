@@ -37,7 +37,7 @@ const store = useGameStore()
       <button
         class="level-pill"
         @click="emit('selectLevel')"
-        title="Bấm để đổi độ khó"
+        :title="`${level.name} · ${level.difficultyBadge} (${level.subtitle}) - Bấm để đổi màn`"
         aria-label="Đổi độ khó"
       >
         <span class="diff-tag">{{ level.difficultyBadge }}</span>

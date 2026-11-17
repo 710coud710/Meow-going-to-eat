@@ -3,9 +3,9 @@ import type { LevelConfig } from './types'
 export const LEVELS: LevelConfig[] = [
   {
     id: 1,
-    name: 'Siêu dễ',
-    difficultyBadge: 'Ký Tự (A - Z)',
-    subtitle: 'Hàng cơ sở ➔ Mở rộng toàn bàn phím',
+    name: 'SIÊU DỄ',
+    difficultyBadge: 'Ký tự đơn',
+    subtitle: 'Tập làm quen với gõ phím',
     description: 'Bắt đầu từ phím hàng giữa (A, S, D, F, J, K, L), sau đó tự động mở rộng toàn bộ bảng chữ cái và thêm cạm bẫy.',
     mode: 'letters',
     bgColor: '#70c5ce', // Sky blue
@@ -46,9 +46,9 @@ export const LEVELS: LevelConfig[] = [
   },
   {
     id: 2,
-    name: 'Cấp 2: Từ Vựng',
-    difficultyBadge: 'Từ Vựng (2 - 8 chữ)',
-    subtitle: 'Từ ngắn ➔ Từ ghép & Tăng tốc',
+    name: 'KHÁ DỄ',
+    difficultyBadge: 'Từ đơn',
+    subtitle: 'Từ đơn ngắn, tập ghép chữ',
     description: 'Bắt đầu từ các từ 2-3 chữ cái dễ gõ, sau đó độ dài và tốc độ sẽ tăng dần theo thời gian.',
     mode: 'words',
     bgColor: '#5c94fc', // Mario blue
@@ -82,9 +82,9 @@ export const LEVELS: LevelConfig[] = [
   },
   {
     id: 3,
-    name: 'Cấp 3: Vua Gõ Phím',
-    difficultyBadge: 'Siêu Cấp (Thử thách)',
-    subtitle: 'Từ vựng cao cấp & Tốc độ tối đa',
+    name: 'DỄ',
+    difficultyBadge: 'Từ vựng phổ thông',
+    subtitle: 'Phản xạ nhanh với các từ hàng ngày',
     description: 'Thử thách phản xạ đỉnh cao với các từ dài và tốc độ phi nước đại.',
     mode: 'words',
     bgColor: '#4a154b', // Royal purple

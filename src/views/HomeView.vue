@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGameStore } from '../stores/gameStore'
+import { LEVELS } from '../engine/levels'
 import SunIcon from '../components/icons/SunIcon.vue'
 import MoonIcon from '../components/icons/MoonIcon.vue'
 import FigmaFish from '../components/icons/FigmaFish.vue'
@@ -16,12 +17,6 @@ const CAT_SKINS = [
   { id: 'black' as const, name: 'Mểu Mểu' },
   { id: 'white' as const, name: 'Mi Mi' },
   { id: 'orange' as const, name: 'Shiba' },
-]
-
-const difficulties = [
-  { id: 1, name: 'DỄ', subtitle: 'Ký Tự Cơ Bản', note: 'Chạy chậm · Ít chướng ngại' },
-  { id: 2, name: 'VỪA', subtitle: 'Từ Vựng Nhanh', note: 'Nhanh hơn · Cần phản xạ' },
-  { id: 3, name: 'KHÓ', subtitle: 'Thử Thách Siêu Cấp', note: 'Tốc độ cao · Dồn dập' },
 ]
 
 function selectLevel(id: number) {
@@ -100,17 +95,17 @@ onUnmounted(() => {
 
       <div class="level-grid">
         <button
-          v-for="(diff, index) in difficulties"
-          :key="diff.id"
+          v-for="(lvl, index) in LEVELS"
+          :key="lvl.id"
           class="level-card"
-          :class="{ selected: selectedLevelId === diff.id }"
-          @click="selectLevel(diff.id)"
-          @dblclick="startGame(diff.id)"
+          :class="{ selected: selectedLevelId === lvl.id }"
+          @click="selectLevel(lvl.id)"
+          @dblclick="startGame(lvl.id)"
         >
           <span class="level-key">{{ index + 1 }}</span>
           <span class="level-info">
-            <strong>{{ diff.name }} · {{ diff.subtitle }}</strong>
-            <small>{{ diff.note }}</small>
+            <strong>{{ lvl.name }} · {{ lvl.difficultyBadge }}</strong>
+            <small>{{ lvl.subtitle }}</small>
           </span>
           <span class="speed-bars" aria-hidden="true">
             <i
