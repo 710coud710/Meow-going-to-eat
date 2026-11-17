@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { useGameStore } from '../../stores/gameStore'
 import type { LevelConfig } from '../../engine/types'
+import {
+  Heart,
+  Flame,
+  Volume2,
+  VolumeX,
+  Play,
+  Pause,
+  RotateCcw,
+} from '@lucide/vue'
+import FigmaFish from '../icons/FigmaFish.vue'
 
 defineProps<{
   level: LevelConfig
@@ -18,73 +28,82 @@ const store = useGameStore()
 
 <template>
   <div class="hud-overlay">
-    <!-- Top Bar -->
-    <div class="hud-top">
-      <!-- Difficulty Info & Switch button -->
-      <div class="level-badge" @click="emit('selectLevel')" title="Bấm để chọn lại độ khó">
+    <!-- Main Top HUD Bar -->
+    <div class="hud-bar">
+      <!-- Left: Level Badge & Switcher -->
+      <button
+        class="level-pill"
+        @click="emit('selectLevel')"
+        title="Bấm để đổi độ khó"
+        aria-label="Đổi độ khó"
+      >
         <span class="diff-tag">{{ level.difficultyBadge }}</span>
-        <span class="level-title">{{ level.name }}</span>
-        <span class="switch-hint">🔄 Đổi</span>
-      </div>
-
-      <!-- Lives -->
-      <div class="lives-box">
-        <span
-          v-for="i in 3"
-          :key="i"
-          class="heart-icon"
-          :class="{ 'is-lost': i > store.lives }"
-        >
-          ❤️
+        <span class="level-name">{{ level.name }}</span>
+        <span class="switch-icon">
+          <RotateCcw :size="12" />
         </span>
+      </button>
+
+      <!-- Center: Score & Hearts -->
+      <div class="hud-center">
+        <!-- Figma Score Pill -->
+        <div class="hud-score-pill" title="Điểm số hiện tại">
+          <div class="fish-icon-box">
+            <FigmaFish :dark="store.isNight" />
+          </div>
+          <strong class="score-num">{{ store.score }}</strong>
+          <span class="score-max">/ ∞</span>
+        </div>
+
+        <!-- 3 Lives Hearts -->
+        <div class="lives-container" title="Mạng sống của Miu">
+          <span
+            v-for="i in 3"
+            :key="i"
+            class="heart-item"
+            :class="{ 'is-lost': i > store.lives }"
+          >
+            <Heart :size="18" class="heart-svg" />
+          </span>
+        </div>
       </div>
 
-      <!-- Score & HighScore for current difficulty -->
-      <div class="score-display">
-        <div class="score-row">
-          <span class="label">ĐIỂM:</span>
-          <span class="value">{{ store.score }}</span>
+      <!-- Right: Stats & Controls -->
+      <div class="hud-right">
+        <!-- Combo Pill -->
+        <div v-if="store.combo >= 2" class="combo-pill animate-bounce">
+          <Flame :size="13" class="flame-svg" />
+          <span>x{{ store.combo }}!</span>
         </div>
-        <div class="highscore-row">
-          <span class="label">KỶ LỤC:</span>
-          <span class="value">{{ store.currentLevelHighScore }}</span>
-        </div>
-      </div>
 
-      <!-- Actions (Sound, Pause) -->
-      <div class="hud-actions">
+        <!-- WPM & Acc Indicator -->
+        <div class="speed-pill">
+          <span>{{ store.wpm }} WPM</span>
+          <span class="speed-divider">·</span>
+          <span>{{ store.accuracy }}%</span>
+        </div>
+
+        <!-- Audio Toggle -->
         <button
           class="hud-btn"
-          :class="{ active: store.soundEnabled }"
           @click="emit('toggleSound')"
           :title="store.soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'"
+          :aria-label="store.soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'"
         >
-          {{ store.soundEnabled ? '🔊' : '🔇' }}
+          <Volume2 v-if="store.soundEnabled" :size="15" />
+          <VolumeX v-else :size="15" class="muted-svg" />
         </button>
+
+        <!-- Pause / Resume Toggle -->
         <button
-          class="hud-btn pause-btn"
+          class="hud-btn pause-toggle"
           @click="emit('togglePause')"
-          title="Tạm dừng / Tiếp tục"
+          :title="isPaused ? 'Tiếp tục' : 'Tạm dừng'"
+          :aria-label="isPaused ? 'Tiếp tục' : 'Tạm dừng'"
         >
-          {{ isPaused ? '▶️' : '⏸️' }}
+          <Play v-if="isPaused" :size="15" class="play-svg" />
+          <Pause v-else :size="15" />
         </button>
-      </div>
-    </div>
-
-    <!-- Stats & Combo Row (Below Top Bar) -->
-    <div class="hud-subbar">
-      <!-- Combo Badge -->
-      <div v-if="store.combo >= 2" class="combo-pill animate-bounce">
-        🔥 COMBO x{{ store.combo }}!
-      </div>
-      <div v-else class="mode-pill">
-        ♾️ Chơi Vô Hạn
-      </div>
-
-      <!-- Real-time WPM & Accuracy -->
-      <div class="stats-pills">
-        <span class="stat-pill">⚡ {{ store.wpm }} WPM</span>
-        <span class="stat-pill">🎯 {{ store.accuracy }}%</span>
       </div>
     </div>
   </div>
@@ -93,183 +112,221 @@ const store = useGameStore()
 <style scoped>
 .hud-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 12px 18px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   z-index: 10;
 }
 
-.hud-top {
+.hud-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(15, 23, 42, 0.8);
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--shell) 85%, transparent);
   backdrop-filter: blur(8px);
-  padding: 8px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   pointer-events: auto;
 }
 
-.level-badge {
+/* Level Pill */
+.level-pill {
   display: flex;
   align-items: center;
-  gap: 8px;
-  cursor: pointer;
+  gap: 7px;
   padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  transition: all 0.2s;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--shell) 90%, white 10%);
+  border: 1px solid var(--card-border);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
 }
-.level-badge:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: #facc15;
+
+.level-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--btn-primary);
+  background: var(--shell);
 }
 
 .diff-tag {
-  background: #f59e0b;
-  color: #0f172a;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 4px;
-  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--btn-primary);
 }
 
-.level-title {
-  font-weight: 700;
+.level-name {
   font-size: 13px;
-  color: #f8fafc;
-  white-space: nowrap;
+  font-weight: 700;
+  color: var(--ink);
 }
 
-.switch-hint {
-  font-size: 11px;
-  color: #94a3b8;
-  font-weight: 600;
-}
-
-.lives-box {
+.switch-icon {
   display: flex;
-  gap: 4px;
-  font-size: 18px;
-}
-
-.heart-icon {
-  transition: filter 0.3s, opacity 0.3s;
-}
-
-.heart-icon.is-lost {
-  filter: grayscale(1);
-  opacity: 0.3;
-}
-
-.score-display {
-  display: flex;
-  flex-direction: column;
-  text-align: right;
-  font-family: 'Courier New', monospace;
-}
-
-.score-row .label {
-  color: #fbbf24;
-  font-size: 12px;
-  font-weight: bold;
-}
-.score-row .value {
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 900;
-  margin-left: 6px;
-}
-
-.highscore-row {
-  font-size: 11px;
-  color: #94a3b8;
-}
-.highscore-row .value {
-  color: #cbd5e1;
-  margin-left: 4px;
-}
-
-.hud-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.hud-btn {
-  background: #334155;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  padding: 6px 10px;
-  cursor: pointer;
-  font-size: 15px;
-  color: #ffffff;
-  transition: all 0.2s;
-}
-.hud-btn:hover {
-  background: #475569;
-  transform: translateY(-1px);
-}
-
-.hud-subbar {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 0 4px;
+  color: var(--muted);
+}
+
+/* Center Score & Lives */
+.hud-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-score-pill {
+  height: 34px;
+  padding: 0 12px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--card-border);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--shell) 92%, white 8%);
+  color: var(--ink);
+}
+
+.fish-icon-box {
+  width: 26px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.score-num {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.score-max {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lives-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.heart-item {
+  display: flex;
+  align-items: center;
+  color: #f43f5e;
+  transition: all 0.25s ease;
+}
+
+.heart-item .heart-svg {
+  fill: #f43f5e;
+  filter: drop-shadow(0 2px 4px rgba(244, 63, 94, 0.3));
+}
+
+.heart-item.is-lost {
+  opacity: 0.2;
+  transform: scale(0.85);
+}
+
+.heart-item.is-lost .heart-svg {
+  fill: none;
+  stroke: var(--muted);
+  filter: none;
+}
+
+/* Right Controls */
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .combo-pill {
-  background: linear-gradient(135deg, #f97316, #ef4444);
-  color: #ffffff;
-  font-weight: 900;
-  font-size: 13px;
-  padding: 4px 12px;
-  border-radius: 20px;
-  box-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
-  letter-spacing: 0.5px;
-}
-
-.mode-pill {
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(4px);
-  color: #94a3b8;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 3px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.stats-pills {
-  margin-left: auto;
   display: flex;
-  gap: 8px;
-}
-
-.stat-pill {
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(4px);
-  color: #38bdf8;
-  font-size: 12px;
-  font-weight: bold;
+  align-items: center;
+  gap: 3px;
   padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 9999px;
+  background: #f43f5e;
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 8px rgba(244, 63, 94, 0.4);
 }
 
-@media (max-width: 640px) {
-  .level-title {
+.flame-svg {
+  fill: currentColor;
+}
+
+.speed-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--shell) 88%, white 12%);
+  border: 1px solid var(--card-border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.speed-divider {
+  opacity: 0.5;
+}
+
+.hud-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--shell) 88%, white 12%);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hud-btn:hover {
+  background: var(--shell);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.pause-toggle {
+  color: var(--btn-primary);
+}
+
+.muted-svg {
+  color: var(--muted);
+}
+
+.play-svg {
+  fill: currentColor;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.animate-bounce {
+  animation: bounce 0.6s infinite ease-in-out;
+}
+
+@media (max-width: 768px) {
+  .speed-pill {
     display: none;
   }
-  .highscore-row {
+  .level-name {
     display: none;
   }
 }

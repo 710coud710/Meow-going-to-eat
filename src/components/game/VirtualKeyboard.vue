@@ -53,12 +53,12 @@ const targetChar = computed(() => props.activeChar?.toUpperCase() || '')
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: rgba(15, 23, 42, 0.85);
+  background: color-mix(in srgb, var(--shell) 88%, white 12%);
   padding: 10px 16px;
-  border-radius: 12px;
+  border-radius: 18px;
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
   max-width: 620px;
   margin: 0 auto;
 }
@@ -73,17 +73,18 @@ const targetChar = computed(() => props.activeChar?.toUpperCase() || '')
   position: relative;
   width: 44px;
   height: 42px;
-  border-radius: 6px;
-  background: #334155;
-  color: #f1f5f9;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-  font-size: 15px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--shell) 75%, white 25%);
+  border: 1px solid var(--card-border);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 0 #1e293b;
-  transition: all 0.1s ease;
+  box-shadow: 0 2px 0 var(--card-border);
+  transition: all 0.15s ease;
   user-select: none;
 }
 
@@ -92,41 +93,42 @@ const targetChar = computed(() => props.activeChar?.toUpperCase() || '')
   bottom: 4px;
   width: 10px;
   height: 2px;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--muted);
   border-radius: 1px;
 }
 
 /* Finger styling highlights */
-.finger-pinky-l { border-bottom: 2px solid #ec4899; }
-.finger-ring-l { border-bottom: 2px solid #a855f7; }
-.finger-mid-l { border-bottom: 2px solid #3b82f6; }
-.finger-index-l { border-bottom: 2px solid #06b6d4; }
-.finger-index-r { border-bottom: 2px solid #10b981; }
-.finger-mid-r { border-bottom: 2px solid #84cc16; }
-.finger-ring-r { border-bottom: 2px solid #eab308; }
-.finger-pinky-r { border-bottom: 2px solid #f97316; }
+.finger-pinky-l { border-bottom: 3px solid #ec4899; }
+.finger-ring-l { border-bottom: 3px solid #a855f7; }
+.finger-mid-l { border-bottom: 3px solid #3b82f6; }
+.finger-index-l { border-bottom: 3px solid #06b6d4; }
+.finger-index-r { border-bottom: 3px solid #10b981; }
+.finger-mid-r { border-bottom: 3px solid #84cc16; }
+.finger-ring-r { border-bottom: 3px solid #eab308; }
+.finger-pinky-r { border-bottom: 3px solid #f97316; }
 
 /* Active target key glowing pulse */
 .kb-key.is-target {
-  background: #facc15;
-  color: #0f172a;
-  transform: translateY(-3px) scale(1.12);
-  box-shadow: 0 0 16px #facc15, 0 4px 0 #ca8a04;
+  background: var(--btn-primary);
+  color: #ffffff;
+  border-color: var(--btn-primary);
+  transform: translateY(-2px) scale(1.1);
+  box-shadow: 0 4px 14px rgba(212, 122, 82, 0.45);
   z-index: 10;
-  animation: keyPulse 0.5s infinite alternate ease-in-out;
+  animation: keyPulse 0.6s infinite alternate ease-in-out;
 }
 
 @keyframes keyPulse {
-  from { transform: translateY(-3px) scale(1.1); box-shadow: 0 0 12px #facc15; }
-  to { transform: translateY(-5px) scale(1.16); box-shadow: 0 0 22px #fef08a; }
+  from { transform: translateY(-2px) scale(1.08); }
+  to { transform: translateY(-4px) scale(1.15); }
 }
 
 @media (max-width: 640px) {
   .kb-key {
-    width: 30px;
+    width: 28px;
     height: 36px;
-    font-size: 13px;
-    gap: 4px;
+    font-size: 12px;
+    gap: 3px;
   }
 }
 </style>

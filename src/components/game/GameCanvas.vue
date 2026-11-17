@@ -1,16 +1,30 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { GameEngine } from '../../engine/GameEngine'
 import { soundManager } from '../../engine/SoundManager'
 import { LEVELS } from '../../engine/levels'
 import type { LevelConfig } from '../../engine/types'
 import { useGameStore } from '../../stores/gameStore'
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  SlidersHorizontal,
+  Keyboard,
+} from '@lucide/vue'
+import FigmaPaw from '../icons/FigmaPaw.vue'
+import { Button } from '../ui/button'
 
 import HudOverlay from './HudOverlay.vue'
 import VirtualKeyboard from './VirtualKeyboard.vue'
 import GameOverModal from './GameOverModal.vue'
-import DifficultySelectScreen from './DifficultySelectScreen.vue'
 
+const props = defineProps<{
+  initialLevelId?: number
+}>()
+
+const router = useRouter()
 const store = useGameStore()
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let engine: GameEngine | null = null
@@ -18,12 +32,12 @@ let engine: GameEngine | null = null
 // UI States
 const isPaused = ref(false)
 const showGameOver = ref(false)
-const showDifficultySelect = ref(true) // Open at start to choose difficulty
 const activeChar = ref<string>('')
 
 // Current active level configuration
 const currentLevel = computed<LevelConfig>(() => {
-  return LEVELS.find(l => l.id === store.currentLevelId) || (LEVELS[0] as LevelConfig)
+  const targetId = props.initialLevelId || store.currentLevelId
+  return LEVELS.find(l => l.id === targetId) || (LEVELS[0] as LevelConfig)
 })
 
 // Interval for updating activeChar for virtual keyboard
@@ -47,7 +61,7 @@ function handleKeydown(e: KeyboardEvent) {
 
   // Escape to toggle pause
   if (e.key === 'Escape') {
-    if (!showDifficultySelect.value && !showGameOver.value) {
+    if (!showGameOver.value) {
       togglePause()
     }
     return
@@ -57,10 +71,6 @@ function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter') {
       restartGame()
     }
-    return
-  }
-
-  if (showDifficultySelect.value) {
     return
   }
 
@@ -76,12 +86,12 @@ function handleKeydown(e: KeyboardEvent) {
 function startLevel(lvl: LevelConfig) {
   store.selectDifficulty(lvl.id)
   showGameOver.value = false
-  showDifficultySelect.value = false
   isPaused.value = false
 
   if (engine) {
     engine.setLevel(lvl)
     engine.cat.skin = store.catSkin
+    engine.cat.isNight = store.isNight
     engine.start()
   }
 }
@@ -90,12 +100,11 @@ function restartGame() {
   startLevel(currentLevel.value)
 }
 
-function openDifficultySelect() {
+function goBackHome() {
   if (engine) {
     engine.stop()
   }
-  showGameOver.value = false
-  showDifficultySelect.value = true
+  router.push('/')
 }
 
 function togglePause() {
@@ -114,14 +123,29 @@ function onWindowResize() {
   }
 }
 
+// Watch day/night switch from store to update engine and cat
+watch(
+  () => store.isNight,
+  (val) => {
+    if (engine) {
+      engine.cat.isNight = val
+    }
+  }
+)
+
 onMounted(() => {
   if (!canvasRef.value) return
 
-  engine = new GameEngine(canvasRef.value, store, currentLevel.value)
+  const lvl = currentLevel.value
+  store.selectDifficulty(lvl.id)
+
+  engine = new GameEngine(canvasRef.value, store, lvl)
 
   engine.onGameOver = () => {
     showGameOver.value = true
   }
+
+  engine.start()
 
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', onWindowResize)
@@ -142,144 +166,163 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="game-wrapper">
-    <!-- Top HUD Overlay -->
-    <HudOverlay
-      v-if="!showDifficultySelect"
-      :level="currentLevel"
-      :is-paused="isPaused"
-      @toggle-pause="togglePause"
-      @toggle-sound="toggleSound"
-      @select-level="openDifficultySelect"
-    />
+  <div class="game-container">
+    <!-- Figma Game Card -->
+    <section class="game-card" aria-label="Màn chơi của Miu">
+      <div class="game-world">
+        <!-- Top HUD Overlay -->
+        <HudOverlay
+          :level="currentLevel"
+          :is-paused="isPaused"
+          @toggle-pause="togglePause"
+          @toggle-sound="toggleSound"
+          @select-level="goBackHome"
+        />
 
-    <!-- Main 2D Canvas Screen -->
-    <div class="canvas-container">
-      <canvas ref="canvasRef" class="game-canvas"></canvas>
+        <!-- Main 2D Canvas Screen -->
+        <canvas ref="canvasRef" class="game-canvas"></canvas>
 
-      <!-- Pause Backdrop -->
-      <div v-if="isPaused" class="pause-overlay">
-        <div class="pause-box">
-          <div class="pause-icon">⏸️</div>
-          <h2>ĐANG TẠM DỪNG</h2>
-          <p>Nhấn nút bên dưới hoặc phím <strong>ESC</strong> để tiếp tục</p>
-          <div class="pause-actions">
-            <button class="resume-btn" @click="togglePause">▶️ Tiếp tục chơi</button>
-            <button class="change-diff-btn" @click="openDifficultySelect">🎛️ Đổi độ khó</button>
+        <!-- Pause Backdrop -->
+        <div v-if="isPaused" class="pause-overlay">
+          <div class="pause-box">
+            <div class="pause-icon-wrap">
+              <Pause :size="28" class="pause-svg" />
+            </div>
+            <h2>ĐANG TẠM DỪNG</h2>
+            <p>Gõ phím hoặc nhấn <strong>ESC</strong> để tiếp tục cuộc phiêu lưu</p>
+            <div class="pause-actions">
+              <Button variant="default" size="md" @click="togglePause">
+                <Play :size="15" />
+                <span>Tiếp tục</span>
+              </Button>
+              <Button variant="secondary" size="md" @click="goBackHome">
+                <SlidersHorizontal :size="15" />
+                <span>Đổi độ khó</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Bottom Controls & Virtual Keyboard -->
-    <div class="bottom-panel">
-      <div class="panel-header">
-        <div class="skin-selector">
-          <span class="label">Màu lông Mèo:</span>
+    <!-- Figma Bottom Controls Bar -->
+    <footer class="controls">
+      <div class="controls-right">
+        <!-- Skin selector -->
+        <!-- <div class="skin-selector">
+          <span class="label">
+            <FigmaPaw :size="14" color="var(--btn-primary)" />
+            <span>Mèo:</span>
+          </span>
           <button
-            class="skin-btn orange"
+            class="skin-btn"
             :class="{ active: store.catSkin === 'orange' }"
             @click="store.setSkin('orange'); if (engine) engine.cat.skin = 'orange'"
-            title="Mèo Vàng Mướp"
+            title="Mèo Vàng"
           >
-            🐱 Vàng
+            <span class="dot dot-orange"></span>
+            <span>Vàng</span>
           </button>
           <button
-            class="skin-btn black"
+            class="skin-btn"
             :class="{ active: store.catSkin === 'black' }"
             @click="store.setSkin('black'); if (engine) engine.cat.skin = 'black'"
-            title="Mèo Đen Mun"
+            title="Mèo Đen"
           >
-            🐈 Đen
+            <span class="dot dot-black"></span>
+            <span>Đen</span>
           </button>
           <button
-            class="skin-btn white"
+            class="skin-btn"
             :class="{ active: store.catSkin === 'white' }"
             @click="store.setSkin('white'); if (engine) engine.cat.skin = 'white'"
-            title="Mèo Trắng Tuyết"
+            title="Mèo Trắng"
           >
-            🤍 Trắng
+            <span class="dot dot-white"></span>
+            <span>Trắng</span>
           </button>
-        </div>
+        </div> -->
 
-        <div class="header-right-actions">
-          <button
-            v-if="!showDifficultySelect"
-            class="diff-btn"
-            @click="openDifficultySelect"
-          >
-            🎛️ Đổi Độ Khó
-          </button>
-          <button
-            class="toggle-kb-btn"
-            @click="store.toggleVirtualKeyboard()"
-          >
-            {{ store.showVirtualKeyboard ? 'Ẩn Phím Ảo' : 'Hiện Phím Ảo' }}
-          </button>
-        </div>
+        <button
+          class="ctrl-btn"
+          @click="store.toggleVirtualKeyboard()"
+          :title="store.showVirtualKeyboard ? 'Ẩn phím ảo' : 'Hiện phím ảo'"
+        >
+          <Keyboard :size="14" />
+          <span>{{ store.showVirtualKeyboard ? 'Ẩn Phím' : 'Phím Ảo' }}</span>
+        </button>
+
+        <button class="reset-button" @click="restartGame">
+          <RotateCcw :size="14" />
+          <span>CHƠI LẠI</span>
+        </button>
       </div>
+    </footer>
 
-      <!-- Virtual Keyboard for 10-finger typing guide -->
-      <VirtualKeyboard
-        v-if="store.showVirtualKeyboard"
-        :active-char="activeChar"
-      />
+    <!-- Virtual Keyboard for 10-finger typing guide -->
+    <div v-if="store.showVirtualKeyboard" class="keyboard-wrapper">
+      <VirtualKeyboard :active-char="activeChar" />
     </div>
-
-    <!-- Start / Difficulty Selection Screen (Displayed at the beginning) -->
-    <DifficultySelectScreen
-      :show="showDifficultySelect"
-      @start="startLevel"
-    />
 
     <!-- Game Over Modal -->
     <GameOverModal
       :show="showGameOver"
       @restart="restartGame"
-      @select-level="openDifficultySelect"
+      @select-level="goBackHome"
     />
   </div>
 </template>
 
 <style scoped>
-.game-wrapper {
-  position: relative;
+.game-container {
   width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  background: #090d16;
-  border-radius: 18px;
-  padding: 12px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 14px;
 }
 
-.canvas-container {
+/* Figma Game Card */
+.game-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  box-shadow: 0 22px 60px rgba(80, 65, 32, 0.12);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  background: var(--sky);
+}
+
+.night .game-card {
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.4);
+}
+
+.game-world {
   position: relative;
   width: 100%;
-  border-radius: 14px;
+  aspect-ratio: 1000 / 560;
+  max-height: calc(100vh - 190px);
+  min-height: 420px;
   overflow: hidden;
-  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
-  background: #000;
+  isolation: isolate;
+  background: linear-gradient(var(--sky), var(--sky-bottom));
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .game-canvas {
   display: block;
   width: 100%;
-  height: 480px;
-  background: #5c94fc;
+  height: 100%;
+  object-fit: contain;
 }
 
+/* Pause Overlay */
 .pause-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.8);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--shell) 85%, transparent);
+  backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -287,133 +330,212 @@ onUnmounted(() => {
 }
 
 .pause-box {
-  background: #1e293b;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 24px 32px;
-  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 28px 36px;
+  border-radius: 24px;
   text-align: center;
-  color: white;
+  color: var(--ink);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 420px;
 }
 
-.pause-icon {
-  font-size: 36px;
-  margin-bottom: 6px;
+.pause-icon-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--btn-primary) 15%, transparent);
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  color: var(--btn-primary);
+}
+
+.pause-box h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+  letter-spacing: 0.05em;
+}
+
+.pause-box p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 18px 0;
 }
 
 .pause-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   justify-content: center;
-  margin-top: 14px;
 }
 
-.resume-btn {
-  background: #10b981;
-  color: white;
-  border: none;
-  font-weight: bold;
-  padding: 10px 18px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: transform 0.2s, background 0.2s;
-}
-.resume-btn:hover {
-  background: #059669;
-  transform: scale(1.05);
-}
-
-.change-diff-btn {
-  background: #334155;
-  color: #f8fafc;
-  border: 1px solid #475569;
-  font-weight: bold;
-  padding: 10px 18px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
-}
-.change-diff-btn:hover {
-  background: #475569;
-}
-
-.bottom-panel {
+/* Figma Controls */
+.controls {
+  height: 48px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.panel-header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 0 6px;
+  justify-content: space-between;
+  color: var(--muted);
+  font-family: inherit;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.hint-text {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.key {
+  min-width: 26px;
+  height: 25px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--shell) 80%, white 10%);
+  box-shadow: 0 2px 0 var(--card-border);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.key.wide {
+  min-width: 52px;
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--card-border);
+}
+
+.controls-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .skin-selector {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.skin-selector .label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .skin-btn {
-  background: #1e293b;
-  border: 1px solid #334155;
-  color: #cbd5e1;
-  padding: 4px 10px;
-  border-radius: 6px;
+  background: color-mix(in srgb, var(--shell) 80%, white 10%);
+  border: 1px solid var(--card-border);
+  color: var(--ink);
+  padding: 3px 8px;
+  border-radius: 9999px;
   cursor: pointer;
-  font-size: 12px;
-  transition: all 0.2s;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.dot-orange { background: #f59e0b; }
+.dot-black { background: #475569; }
+.dot-white { background: #f8fafc; border: 1px solid #cbd5e1; }
+
+.skin-btn:hover {
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
 }
 
 .skin-btn.active {
-  border-color: #facc15;
-  color: #facc15;
-  background: rgba(250, 204, 21, 0.1);
+  border-color: var(--btn-primary);
+  color: var(--btn-primary);
+  background: color-mix(in srgb, var(--btn-primary) 12%, var(--shell));
 }
 
-.header-right-actions {
+.ctrl-btn {
   display: flex;
-  gap: 8px;
-}
-
-.diff-btn {
-  background: #1e293b;
-  border: 1px solid #f59e0b;
-  color: #f59e0b;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: bold;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--shell) 80%, white 10%);
+  color: var(--ink);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
-}
-.diff-btn:hover {
-  background: rgba(245, 158, 11, 0.2);
+  transition: all 0.2s ease;
+  font-family: inherit;
 }
 
-.toggle-kb-btn {
-  background: #1e293b;
-  border: 1px solid #334155;
-  color: #94a3b8;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 12px;
+.ctrl-btn:hover {
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
+}
+
+.reset-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  transition: all 0.2s;
-}
-.toggle-kb-btn:hover {
-  color: #ffffff;
-  border-color: #64748b;
+  transition: color 0.2s ease;
+  font-family: inherit;
 }
 
-@media (max-width: 640px) {
-  .game-canvas {
-    height: 360px;
+.reset-button:hover {
+  color: var(--ink);
+}
+
+.keyboard-wrapper {
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .controls {
+    flex-direction: column;
+    height: auto;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .hint-text {
+    display: none;
   }
 }
 </style>

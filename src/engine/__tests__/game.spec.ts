@@ -9,18 +9,32 @@ describe('Cat Typing Endless Game System', () => {
     localStorage.clear()
   })
 
-  it('contains 5 selectable difficulty tiers from home row to advanced words', () => {
-    expect(LEVELS.length).toBe(5)
-    // Tier 1: home row letters
-    expect(LEVELS[0]?.mode).toBe('letters')
-    expect(LEVELS[0]?.pool).toContain('a')
-    expect(LEVELS[0]?.pool).toContain('f')
-    expect(LEVELS[0]?.pool).toContain('j')
+  it('contains exactly 3 merged arcade levels with progressive stages', () => {
+    expect(LEVELS.length).toBe(3)
 
-    // Tier 3: short words
-    expect(LEVELS[2]?.mode).toBe('words')
-    expect(LEVELS[2]?.pool).toContain('cat')
-    expect(LEVELS[2]?.pool).toContain('fish')
+    // Level 1: Single Characters (Home row -> Full keyboard)
+    const lvl1 = LEVELS[0]
+    expect(lvl1?.id).toBe(1)
+    expect(lvl1?.mode).toBe('letters')
+    expect(lvl1?.stages.length).toBe(3)
+    // Stage 1 is home row
+    expect(lvl1?.stages[0]?.pool).toContain('a')
+    expect(lvl1?.stages[0]?.pool).toContain('f')
+    expect(lvl1?.stages[0]?.pool).not.toContain('z')
+    // Stage 3 includes z
+    expect(lvl1?.stages[2]?.pool).toContain('z')
+
+    // Level 2: Words (Short words -> Medium words)
+    const lvl2 = LEVELS[1]
+    expect(lvl2?.id).toBe(2)
+    expect(lvl2?.mode).toBe('words')
+    expect(lvl2?.stages[0]?.pool).toContain('cat')
+
+    // Level 3: Master Challenge
+    const lvl3 = LEVELS[2]
+    expect(lvl3?.id).toBe(3)
+    expect(lvl3?.mode).toBe('words')
+    expect(lvl3?.stages[0]?.pool).toContain('lightning')
   })
 
   it('manages endless score, combo, lives, and high scores per difficulty', () => {

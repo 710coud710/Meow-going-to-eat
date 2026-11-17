@@ -1,23 +1,221 @@
-@import './base.css';
-
 * {
   box-sizing: border-box;
+}
+
+:root {
+  font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ink: #29352f;
+  --muted: #7c806f;
+  --shell: #f5eedc;
+  --sky: #f5dda0;
+  --sky-bottom: #f7e8ba;
+  --card-border: #d7c99e;
+  --hill-back: #d3c784;
+  --hill-front: #b8bd75;
+  --grass: #8f9e55;
+  --soil: #c4955c;
+  --platform: #d1a369;
+  --cloud: #fff8df;
+  --card-bg: rgba(255, 255, 255, 0.65);
+  --btn-primary: #d47a52;
+  --btn-primary-hover: #c26941;
+}
+
+.night {
+  --ink: #f0eadc;
+  --muted: #9daaa5;
+  --shell: #182521;
+  --sky: #263d3c;
+  --sky-bottom: #31504a;
+  --card-border: #49615a;
+  --hill-back: #536c5c;
+  --hill-front: #3e604f;
+  --grass: #789064;
+  --soil: #705744;
+  --platform: #80654b;
+  --cloud: #79908a;
+  --card-bg: rgba(24, 37, 33, 0.75);
+  --btn-primary: #e09d66;
+  --btn-primary-hover: #f3a86d;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #0b0f19;
-  color: #f1f5f9;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
+  color: var(--ink);
+  background-color: var(--shell);
+  background: radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.45), transparent 28%), var(--shell);
+  transition: color 0.45s ease, background 0.45s ease;
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.night body,
+body.night {
+  background: radial-gradient(circle at 84% 5%, rgba(87, 120, 111, 0.2), transparent 28%), var(--shell);
 }
 
 #app {
   width: 100%;
-  max-width: 1080px;
+  min-height: 100vh;
+}
+
+/* Figma Common Layout Classes */
+.shell {
+  width: min(1180px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 1rem;
+  padding: 16px 0 24px;
+}
+
+.topbar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transition: transform 0.2s ease;
+}
+
+.brand:hover {
+  transform: translateY(-1px);
+}
+
+.brand-paw {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  color: #d47a52;
+  background: color-mix(in srgb, var(--sky) 38%, transparent);
+  box-shadow: 0 4px 10px rgba(212, 122, 82, 0.15);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.score-pill {
+  height: 40px;
+  min-width: 96px;
+  padding: 0 16px 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--shell) 80%, white 10%);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.score-pill .food-svg {
+  width: 32px;
+  height: 26px;
+}
+
+.score-pill strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.score-pill span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.theme-toggle {
+  position: relative;
+  width: 76px;
+  height: 40px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--shell) 80%, white 10%);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--ink);
+}
+
+.theme-toggle span {
+  z-index: 2;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  transition: color 0.3s ease;
+}
+
+.theme-toggle span.active {
+  color: #4b493d;
+}
+
+.night .theme-toggle span.active {
+  color: #f0eadc;
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.theme-toggle i {
+  position: absolute;
+  z-index: 1;
+  left: 5px;
+  top: 5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f4c85c;
+  box-shadow: 0 2px 6px rgba(244, 200, 92, 0.4);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.3s;
+}
+
+.theme-toggle i.to-night {
+  transform: translateX(37px);
+  background: #dce3df;
+  box-shadow: 0 2px 6px rgba(220, 227, 223, 0.3);
+}
+
+/* Custom Scrollbar in warm theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--btn-primary);
 }

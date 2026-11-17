@@ -1,5 +1,16 @@
 <script setup lang="ts">
 import { useGameStore } from '../../stores/gameStore'
+import {
+  Trophy,
+  Flame,
+  Zap,
+  Target,
+  RotateCcw,
+  SlidersHorizontal,
+} from '@lucide/vue'
+import FigmaPaw from '../icons/FigmaPaw.vue'
+import { Button } from '../ui/button'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../ui/card'
 
 defineProps<{
   show: boolean
@@ -15,39 +26,64 @@ const store = useGameStore()
 
 <template>
   <div v-if="show" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-icon">😿</div>
-      <h2 class="modal-title">MÈO ĐÃ HẾT TIM!</h2>
-      <p class="modal-desc">Đừng nản lòng! Chú mèo vẫn đang đói bụng và chờ bạn.</p>
+    <Card class="modal-card">
+      <CardHeader class="modal-header">
+        <div class="modal-icon-wrap">
+          <FigmaPaw :size="28" color="#ef4444" />
+        </div>
+        <CardTitle class="modal-title">MÈO ĐÃ HẾT TIM!</CardTitle>
+        <CardDescription class="modal-desc">
+          Đừng nản lòng! Miu vẫn đang đói bụng và chờ bạn cùng tiếp tục luyện phím.
+        </CardDescription>
+      </CardHeader>
 
-      <div class="stats-summary">
-        <div class="stat-item">
-          <span class="label">Điểm số:</span>
-          <span class="val highlight">{{ store.score }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="label">Combo cao nhất:</span>
-          <span class="val">🔥 x{{ store.maxCombo }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="label">Tốc độ gõ:</span>
-          <span class="val">⚡ {{ store.wpm }} WPM</span>
-        </div>
-        <div class="stat-item">
-          <span class="label">Độ chính xác:</span>
-          <span class="val">🎯 {{ store.accuracy }}%</span>
-        </div>
-      </div>
+      <CardContent class="modal-content">
+        <div class="stats-summary">
+          <div class="stat-item">
+            <span class="label">
+              <Trophy :size="15" class="icon-trophy" />
+              <span>Điểm số:</span>
+            </span>
+            <span class="val highlight">{{ store.score }}</span>
+          </div>
 
-      <div class="modal-actions">
-        <button class="btn btn-primary" @click="emit('restart')">
-          🔄 Chơi Lại Màn Này
-        </button>
-        <button class="btn btn-secondary" @click="emit('selectLevel')">
-          🎛️ Đổi Độ Khó
-        </button>
-      </div>
-    </div>
+          <div class="stat-item">
+            <span class="label">
+              <Flame :size="15" class="icon-flame" />
+              <span>Combo cao nhất:</span>
+            </span>
+            <span class="val">x{{ store.maxCombo }}</span>
+          </div>
+
+          <div class="stat-item">
+            <span class="label">
+              <Zap :size="15" class="icon-zap" />
+              <span>Tốc độ gõ:</span>
+            </span>
+            <span class="val">{{ store.wpm }} WPM</span>
+          </div>
+
+          <div class="stat-item">
+            <span class="label">
+              <Target :size="15" class="icon-target" />
+              <span>Độ chính xác:</span>
+            </span>
+            <span class="val">{{ store.accuracy }}%</span>
+          </div>
+        </div>
+      </CardContent>
+
+      <CardFooter class="modal-footer">
+        <Button variant="default" class="btn-action btn-restart" @click="emit('restart')">
+          <RotateCcw :size="15" />
+          <span>Chơi Lại</span>
+        </Button>
+        <Button variant="outline" class="btn-action btn-change" @click="emit('selectLevel')">
+          <SlidersHorizontal :size="15" />
+          <span>Đổi Độ Khó</span>
+        </Button>
+      </CardFooter>
+    </Card>
   </div>
 </template>
 
@@ -55,103 +91,131 @@ const store = useGameStore()
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
+  padding: 16px;
   animation: fadeIn 0.3s ease;
 }
 
 .modal-card {
-  background: #1e293b;
-  border: 2px solid #ef4444;
-  border-radius: 16px;
-  padding: 28px;
-  width: 90%;
-  max-width: 420px;
-  text-align: center;
-  box-shadow: 0 16px 36px rgba(239, 68, 68, 0.3);
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  background: var(--shell);
+  border-radius: 24px;
+  color: var(--ink);
 }
 
-.modal-icon {
-  font-size: 54px;
-  margin-bottom: 8px;
+.modal-header {
+  text-align: center;
+  align-items: center;
+  padding-bottom: 4px;
+}
+
+.modal-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
 .modal-title {
   color: #ef4444;
-  font-size: 24px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  margin: 0 0 6px 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
 }
 
 .modal-desc {
-  color: #94a3b8;
-  font-size: 14px;
-  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.modal-content {
+  padding-top: 8px;
+  padding-bottom: 12px;
 }
 
 .stats-summary {
-  background: #0f172a;
-  border-radius: 10px;
+  background: color-mix(in srgb, var(--shell) 88%, white 12%);
+  border-radius: 16px;
   padding: 14px 18px;
-  margin-bottom: 22px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  border: 1px solid var(--card-border);
 }
 
 .stat-item {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  align-items: center;
+  font-size: 13px;
 }
 .stat-item .label {
-  color: #94a3b8;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
 }
 .stat-item .val {
-  color: #f8fafc;
-  font-weight: bold;
+  color: var(--ink);
+  font-weight: 800;
 }
 .stat-item .highlight {
-  color: #facc15;
-  font-size: 16px;
+  color: var(--btn-primary);
+  font-size: 17px;
 }
 
-.modal-actions {
+.icon-trophy { color: #f59e0b; }
+.icon-flame { color: #f43f5e; }
+.icon-zap { color: #0ea5e9; }
+.icon-target { color: #10b981; }
+
+.modal-footer {
   display: flex;
   gap: 10px;
+  border-top: 1px solid var(--card-border);
+  padding: 16px 20px;
 }
 
-.btn {
+.btn-action {
   flex: 1;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-  border: none;
-  font-size: 14px;
-  transition: all 0.2s;
+  font-weight: 700;
+  border-radius: 12px;
+  height: 38px;
 }
 
-.btn-primary {
-  background: #ef4444;
+.btn-restart {
+  background: var(--btn-primary);
   color: white;
-}
-.btn-primary:hover {
-  background: #dc2626;
-  transform: translateY(-2px);
+  border: none;
 }
 
-.btn-secondary {
-  background: #334155;
-  color: #f8fafc;
+.btn-restart:hover {
+  filter: brightness(1.05);
 }
-.btn-secondary:hover {
-  background: #475569;
+
+.btn-change {
+  background: color-mix(in srgb, var(--shell) 80%, white 10%);
+  border-color: var(--card-border);
+  color: var(--ink);
+}
+
+.btn-change:hover {
+  border-color: var(--ink);
 }
 
 @keyframes fadeIn {

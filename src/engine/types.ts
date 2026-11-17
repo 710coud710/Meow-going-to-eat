@@ -2,6 +2,15 @@ export type GameMode = 'letters' | 'words'
 
 export type ItemType = 'food' | 'obstacle'
 
+export interface LevelStage {
+  scoreThreshold: number
+  stageName: string
+  pool: string[]
+  speed: number
+  spawnIntervalMs: number
+  hasObstacles: boolean
+}
+
 export interface LevelConfig {
   id: number
   name: string
@@ -9,10 +18,7 @@ export interface LevelConfig {
   subtitle: string
   description: string
   mode: GameMode
-  pool: string[] // List of characters or words
-  speed: number // Base speed of world scroll
-  spawnIntervalMs: number
-  hasObstacles: boolean
+  stages: LevelStage[]
   bgColor: string
   groundColor: string
 }
@@ -31,6 +37,7 @@ export interface GameItem {
   color: string
   isTarget?: boolean
   defeated?: boolean
+  isReady?: boolean // Gõ xong chữ, đợi đồ ăn đến gần mèo mới nhảy
 }
 
 export type CatAction = 'run' | 'jump' | 'eat' | 'hurt' | 'super'

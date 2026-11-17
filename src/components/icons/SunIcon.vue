@@ -1,0 +1,19 @@
+<template>
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon-svg">
+    <circle cx="12" cy="12" r="4" fill="currentColor" />
+    <path
+      d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-width="1.8"
+    />
+  </svg>
+</template>
+
+<style scoped>
+.theme-icon-svg {
+  width: 100%;
+  height: 100%;
+}
+</style>

@@ -25,7 +25,8 @@ export const useGameStore = defineStore('game', () => {
   const levelHighScores = ref<Record<number, number>>(getStorage('levelHighScores', {}))
   const soundEnabled = ref<boolean>(getStorage('soundEnabled', true))
   const showVirtualKeyboard = ref<boolean>(getStorage('showVirtualKeyboard', true))
-  const catSkin = ref<'orange' | 'black' | 'white'>(getStorage('catSkin', 'orange'))
+  const catSkin = ref<'orange' | 'black' | 'white'>(getStorage('catSkin', 'white'))
+  const isNight = ref<boolean>(getStorage('isNight', false))
 
   // Session state
   const currentLevelId = ref<number>(getStorage('lastLevelId', 1))
@@ -133,6 +134,11 @@ export const useGameStore = defineStore('game', () => {
     setStorage('catSkin', skin)
   }
 
+  function toggleDayNight() {
+    isNight.value = !isNight.value
+    setStorage('isNight', isNight.value)
+  }
+
   return {
     globalHighScore,
     levelHighScores,
@@ -140,6 +146,7 @@ export const useGameStore = defineStore('game', () => {
     soundEnabled,
     showVirtualKeyboard,
     catSkin,
+    isNight,
     currentLevelId,
     score,
     lives,
@@ -157,5 +164,6 @@ export const useGameStore = defineStore('game', () => {
     toggleSound,
     toggleVirtualKeyboard,
     setSkin,
+    toggleDayNight,
   }
 })

@@ -3,84 +3,109 @@ import type { LevelConfig } from './types'
 export const LEVELS: LevelConfig[] = [
   {
     id: 1,
-    name: 'Cơ Bản: Hàng Phím Cơ Sở',
-    difficultyBadge: 'Dễ (Home Row)',
-    subtitle: 'Tập đặt ngón chuẩn (Phím A, S, D, F, J, K, L)',
-    description: 'Chỉ xuất hiện từng ký tự hàng giữa, tốc độ êm ái, thích hợp cho người mới bắt đầu.',
+    name: 'Siêu dễ',
+    difficultyBadge: 'Ký Tự (A - Z)',
+    subtitle: 'Hàng cơ sở ➔ Mở rộng toàn bàn phím',
+    description: 'Bắt đầu từ phím hàng giữa (A, S, D, F, J, K, L), sau đó tự động mở rộng toàn bộ bảng chữ cái và thêm cạm bẫy.',
     mode: 'letters',
-    pool: ['a', 's', 'd', 'f', 'j', 'k', 'l'],
-    speed: 2.2,
-    spawnIntervalMs: 2200,
-    hasObstacles: false,
     bgColor: '#70c5ce', // Sky blue
     groundColor: '#58a038', // Green grass
+    stages: [
+      {
+        scoreThreshold: 0,
+        stageName: 'Giai đoạn 1: Hàng phím cơ sở',
+        pool: ['a', 's', 'd', 'f', 'j', 'k', 'l'],
+        speed: 2.2,
+        spawnIntervalMs: 2500,
+        hasObstacles: false,
+      },
+      {
+        scoreThreshold: 15,
+        stageName: 'Giai đoạn 2: Mở rộng hàng trên & dưới',
+        pool: [
+          'a', 's', 'd', 'f', 'j', 'k', 'l',
+          'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p',
+          'z', 'x', 'c', 'v', 'b', 'n', 'm'
+        ],
+        speed: 2.6,
+        spawnIntervalMs: 2300,
+        hasObstacles: true,
+      },
+      {
+        scoreThreshold: 35,
+        stageName: 'Giai đoạn 3: Toàn bàn phím & Tăng tốc',
+        pool: [
+          'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
+          'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'
+        ],
+        speed: 3.0,
+        spawnIntervalMs: 2100,
+        hasObstacles: true,
+      },
+    ],
   },
   {
     id: 2,
-    name: 'Mở Rộng: Toàn Bộ Bảng Chữ Cái',
-    difficultyBadge: 'Vừa (A - Z)',
-    subtitle: '26 chữ cái ngẫu nhiên & Chướng ngại vật',
-    description: 'Xuất hiện tất cả chữ cái từ A đến Z kèm các bẫy nhỏ cần phản xạ nhanh để nhảy qua.',
-    mode: 'letters',
-    pool: [
-      'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
-      'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'
-    ],
-    speed: 2.8,
-    spawnIntervalMs: 1900,
-    hasObstacles: true,
-    bgColor: '#5c94fc', // Classic Mario blue
+    name: 'Cấp 2: Từ Vựng',
+    difficultyBadge: 'Từ Vựng (2 - 8 chữ)',
+    subtitle: 'Từ ngắn ➔ Từ ghép & Tăng tốc',
+    description: 'Bắt đầu từ các từ 2-3 chữ cái dễ gõ, sau đó độ dài và tốc độ sẽ tăng dần theo thời gian.',
+    mode: 'words',
+    bgColor: '#5c94fc', // Mario blue
     groundColor: '#d88b48', // Brick brown
+    stages: [
+      {
+        scoreThreshold: 0,
+        stageName: 'Giai đoạn 1: Từ ngắn 2 - 3 ký tự',
+        pool: ['cat', 'paw', 'run', 'yum', 'bite', 'eat', 'cup', 'sun'],
+        speed: 3.0,
+        spawnIntervalMs: 2400,
+        hasObstacles: false,
+      },
+      {
+        scoreThreshold: 25,
+        stageName: 'Giai đoạn 2: Từ thông dụng 4 - 5 ký tự',
+        pool: ['fish', 'milk', 'meow', 'tuna', 'fast', 'jump', 'play', 'food', 'snack'],
+        speed: 3.5,
+        spawnIntervalMs: 2200,
+        hasObstacles: true,
+      },
+      {
+        scoreThreshold: 55,
+        stageName: 'Giai đoạn 3: Từ ghép & Chó dữ rượt đuổi',
+        pool: ['salmon', 'burger', 'escape', 'kitten', 'sprint', 'rocket', 'safety', 'master'],
+        speed: 4.0,
+        spawnIntervalMs: 2000,
+        hasObstacles: true,
+      },
+    ],
   },
   {
     id: 3,
-    name: 'Từ Vựng Ngắn: Mèo Đi Chợ',
-    difficultyBadge: 'Khá (2 - 4 chữ)',
-    subtitle: 'Từ vựng tiếng Anh cơ bản',
-    description: 'Gõ liền mạch các từ ngắn (cat, fish, milk, meow, run, jump, paw, tuna...).',
+    name: 'Cấp 3: Vua Gõ Phím',
+    difficultyBadge: 'Siêu Cấp (Thử thách)',
+    subtitle: 'Từ vựng cao cấp & Tốc độ tối đa',
+    description: 'Thử thách phản xạ đỉnh cao với các từ dài và tốc độ phi nước đại.',
     mode: 'words',
-    pool: [
-      'cat', 'fish', 'milk', 'meow', 'yum', 'run', 'jump', 'paw',
-      'tail', 'tuna', 'fast', 'play', 'bite', 'good', 'food', 'snack'
-    ],
-    speed: 3.2,
-    spawnIntervalMs: 2200,
-    hasObstacles: true,
-    bgColor: '#1c204b', // Night sky
-    groundColor: '#394668',
-  },
-  {
-    id: 4,
-    name: 'Từ Vựng Trung Cấp: Trốn Chó Dữ',
-    difficultyBadge: 'Khó (4 - 7 chữ)',
-    subtitle: 'Từ ghép thông dụng & Tốc độ cao',
-    description: 'Thử thách phản xạ với các từ dài hơn dưới áp lực tốc độ chạy nhanh.',
-    mode: 'words',
-    pool: [
-      'salmon', 'escape', 'burger', 'hungry', 'kitten', 'sprint',
-      'safety', 'master', 'wizard', 'speedy', 'rocket', 'cheese', 'action'
-    ],
-    speed: 3.8,
-    spawnIntervalMs: 2000,
-    hasObstacles: true,
-    bgColor: '#db6b42', // Sunset orange
-    groundColor: '#8a3c20',
-  },
-  {
-    id: 5,
-    name: 'Siêu Cấp: Vua Gõ Phím',
-    difficultyBadge: 'Cực Khó (Thử thách)',
-    subtitle: 'Từ vựng nâng cao & Tốc độ tối đa',
-    description: 'Dành cho cao thủ gõ phím muốn thử thách giới hạn tốc độ và độ chính xác!',
-    mode: 'words',
-    pool: [
-      'champion', 'supercat', 'ultimate', 'speedrun', 'keyboard',
-      'lightning', 'perfection', 'legendary', 'catpower', 'victory'
-    ],
-    speed: 4.4,
-    spawnIntervalMs: 1800,
-    hasObstacles: true,
     bgColor: '#4a154b', // Royal purple
     groundColor: '#2b0933',
+    stages: [
+      {
+        scoreThreshold: 0,
+        stageName: 'Giai đoạn 1: Từ vựng nâng cao',
+        pool: ['lightning', 'speedrun', 'keyboard', 'champion', 'warrior', 'mystery'],
+        speed: 4.1,
+        spawnIntervalMs: 2000,
+        hasObstacles: true,
+      },
+      {
+        scoreThreshold: 50,
+        stageName: 'Giai đoạn 2: Tốc độ phi mã & Siêu cấp',
+        pool: ['supercat', 'ultimate', 'legendary', 'perfection', 'catpower', 'victory', 'olympian'],
+        speed: 4.7,
+        spawnIntervalMs: 1800,
+        hasObstacles: true,
+      },
+    ],
   },
 ]
