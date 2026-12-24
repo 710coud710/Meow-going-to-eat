@@ -50,4 +50,14 @@ describe('GameState', () => {
     game.addTypingTime(1100)
     expect(game.wpm).toBe(30) // 10 ký tự trong 4 giây
   })
+
+  it('nhớ gợi ý đã chọn, và giữ lựa chọn tắt phím ảo của bản trước', () => {
+    expect(new GameState().hint).toBe('keyboard')
+
+    localStorage.setItem('cat_game_showVirtualKeyboard', 'false')
+    expect(new GameState().hint).toBe('none')
+
+    new GameState().setHint('hands')
+    expect(new GameState().hint).toBe('hands')
+  })
 })

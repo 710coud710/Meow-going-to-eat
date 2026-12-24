@@ -5,6 +5,9 @@ const PREFIX = 'cat_game_'
 const MIN_WPM_MS = 3000
 const WPM_REFRESH_MS = 500
 
+/** Gợi ý cách gõ hiện dưới khung game. */
+export type Hint = 'keyboard' | 'hands' | 'none'
+
 function load<T>(key: string, fallback: T): T {
   try {
     const saved = localStorage.getItem(PREFIX + key)
@@ -27,7 +30,8 @@ export class GameState implements GameSession {
   highScore = $state(load('globalHighScore', 0))
   levelHighScores = $state(load<Record<number, number>>('levelHighScores', {}))
   soundEnabled = $state(load('soundEnabled', true))
-  showKeyboard = $state(load('showVirtualKeyboard', true))
+  // Bản trước chỉ lưu bật hoặc tắt phím ảo.
+  hint = $state(load<Hint>('hint', load('showVirtualKeyboard', true) ? 'keyboard' : 'none'))
   skin = $state(load<Skin>('catSkin', 'white'))
   isNight = $state(load('isNight', false))
   levelId = $state(load('lastLevelId', 1))
@@ -117,9 +121,9 @@ export class GameState implements GameSession {
     save('soundEnabled', this.soundEnabled)
   }
 
-  toggleKeyboard() {
-    this.showKeyboard = !this.showKeyboard
-    save('showVirtualKeyboard', this.showKeyboard)
+  setHint(hint: Hint) {
+    this.hint = hint
+    save('hint', hint)
   }
 
   toggleNight() {

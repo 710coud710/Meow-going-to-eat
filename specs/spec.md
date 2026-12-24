@@ -46,6 +46,15 @@ File này nêu game phải hoạt động ra sao và cách nghiệm thu. Cách x
 
 Cỡ màn hình kiểm tra: 1920×1080, 1366×768, 1280×720, 2560×1080, 1024×768, 390×844.
 
+## Gợi ý khi gõ
+
+| Mã | Yêu cầu | Nghiệm thu |
+|---|---|---|
+| FR-19 | Trước khi chơi, người chơi chọn một trong ba gợi ý ở trang chủ: bàn phím, ngón tay, tắt. Đổi được khi đang chơi | Lựa chọn hiện đúng trong màn chơi và vẫn còn sau khi tải lại trang; người từng tắt phím ảo vẫn thấy ở trạng thái tắt |
+| FR-20 | Gợi ý ngón tay vẽ hai bàn tay. Ngón cần gõ đổi màu, vươn tới đúng hàng phím, kèm chữ cái và tên ngón | Cả 26 chữ cái chỉ đúng ngón theo cách gõ 10 ngón; màu ngón trùng với màu trên bàn phím ảo |
+
+Gợi ý ngón tay không có phím để chạm, nên trang chủ nhắc người dùng cảm ứng chọn bàn phím.
+
 ## WPM
 
 | Mã | Yêu cầu | Bản Vue | Nghiệm thu |
@@ -117,6 +126,8 @@ Kiểm tra trên bản Svelte bằng Chrome chạy ẩn và bằng test tự đ�
 | FR-15, FR-16 | Đạt | ảnh chụp, trình duyệt |
 | FR-17 | Đạt: giữ nguyên 45 WPM sau khi tạm dừng 4 giây | trình duyệt, test |
 | FR-18 | Đạt: theo bảng mô phỏng ở trên | test |
+| FR-19 | Đạt | trình duyệt, test |
+| FR-20 | Đạt; khung game vẫn đúng tỉ lệ ở cả 6 cỡ màn hình | ảnh chụp, test |
 | NFR-01 | Đạt khi bật phím ảo; sát ngưỡng khi ẩn phím ảo trên máy không có GPU | đo hiệu năng |
 | NFR-02 | Đạt trên Node 26; chưa chạy trên Node 22 và 24 | test |
 | NFR-03 | Đạt | trình duyệt, test |

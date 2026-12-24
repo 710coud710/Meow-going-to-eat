@@ -56,9 +56,15 @@ Làm lại giao diện bằng Svelte, đồng thời sửa toàn bộ lỗi đã
 - [x] Đo lại ngân sách hiệu năng.
 - [x] Viết lại `README.md`, cập nhật các tài liệu trong `specs/`.
 
+## Bổ sung: gợi ý ngón tay
+
+- [x] Hình hai bàn tay chỉ ngón cần gõ (FR-20).
+- [x] Mục chọn gợi ý ở trang chủ và nút đổi khi đang chơi (FR-19).
+
 ## Giai đoạn 5: Cần người và thiết bị thật
 
 - [ ] Chạy test trên Node 22 và 24.
 - [ ] Thử với Unikey đang bật Telex.
 - [ ] Chơi trên điện thoại thật.
+- [ ] Hỏi người mới tập gõ xem gợi ý ngón tay có dễ hiểu không.
 - [ ] Mời ít nhất 3 người có tốc độ gõ khác nhau chơi thử màn 2 và 3, rồi chỉnh `targetWpm` nếu cần.

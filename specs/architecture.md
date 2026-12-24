@@ -47,7 +47,7 @@ src/
 │   └── __tests__/
 ├── state/game.svelte.ts   # class GameState
 ├── views/                 # Home, Play
-├── components/game/       # Hud, VirtualKeyboard, GameOverModal
+├── components/game/       # Hud, VirtualKeyboard, Hands, GameOverModal; fingers.ts là bảng ngón tay dùng chung
 ├── components/ui/         # Button
 ├── components/icons/
 ├── router.svelte.ts       # hai địa chỉ: / và /play/<màn>
@@ -86,7 +86,7 @@ export interface GameSession {
 
 Engine báo ngược lại cho giao diện bằng hai callback:
 - `onGameOver()`: mở hộp thoại kết thúc.
-- `onTargetChange(char)`: đổi phím sáng trên bàn phím ảo.
+- `onTargetChange(char)`: đổi phím sáng trên bàn phím ảo hoặc ngón tay đang gõ.
 
 Mọi trường hợp mất tim đi qua một hàm `damage()` duy nhất trong engine. Hàm này kiểm tra bất tử, trừ tim, phát âm thanh và kết thúc ván.
 

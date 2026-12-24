@@ -29,7 +29,8 @@ npm run dev
 
 - Phím `1`, `2`, `3` ở trang chủ: vào thẳng màn tương ứng.
 - `Esc`: tạm dừng hoặc chơi tiếp. `Enter`: chơi lại khi đã thua.
-- Trên điện thoại, chạm vào bàn phím ảo.
+- Mục **Gợi ý khi gõ** ở trang chủ: hiện bàn phím ảo, hiện hai bàn tay chỉ ngón cần gõ, hoặc tắt. Khi đang chơi, đổi bằng nút gợi ý trên thanh trên cùng.
+- Trên điện thoại, chọn gợi ý **Bàn phím** rồi chạm vào phím.
 - Nếu dùng Unikey, chuyển sang chữ **E** trước khi chơi.
 
 ## Tài liệu

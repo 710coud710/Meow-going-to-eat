@@ -1,7 +1,6 @@
 <script lang="ts">
   import Flame from '@lucide/svelte/icons/flame'
   import Heart from '@lucide/svelte/icons/heart'
-  import Keyboard from '@lucide/svelte/icons/keyboard'
   import Pause from '@lucide/svelte/icons/pause'
   import Play from '@lucide/svelte/icons/play'
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
@@ -11,6 +10,7 @@
   import type { LevelConfig } from '../../engine/types'
   import { game } from '../../state/game.svelte'
   import Fish from '../icons/Fish.svelte'
+  import { HINTS } from './hints'
 
   let {
     level,
@@ -28,7 +28,10 @@
 
   const pauseLabel = $derived(isPaused ? 'Tiếp tục (ESC)' : 'Tạm dừng (ESC)')
   const soundLabel = $derived(game.soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh')
-  const keyboardLabel = $derived(game.showKeyboard ? 'Ẩn phím ảo' : 'Hiện phím ảo')
+  const hintIndex = $derived(HINTS.findIndex((h) => h.id === game.hint))
+  const hint = $derived(HINTS[hintIndex] ?? HINTS[0]!)
+  const nextHint = $derived(HINTS[(hintIndex + 1) % HINTS.length]!)
+  const hintLabel = $derived(`Gợi ý: ${hint.name}. Bấm để đổi sang: ${nextHint.name}`)
 </script>
 
 <div class="hud">
@@ -62,13 +65,12 @@
       {#if isPaused}<Play size={15} />{:else}<Pause size={15} />{/if}
     </button>
     <button
-      class={{ active: game.showKeyboard }}
-      onclick={() => game.toggleKeyboard()}
-      title={keyboardLabel}
-      aria-label={keyboardLabel}
-      aria-pressed={game.showKeyboard}
+      class={{ active: game.hint !== 'none' }}
+      onclick={() => game.setHint(nextHint.id)}
+      title={hintLabel}
+      aria-label={hintLabel}
     >
-      <Keyboard size={15} /><span class="text">Phím ảo</span>
+      <hint.Icon size={15} /><span class="text">{hint.name}</span>
     </button>
     <button onclick={onrestart} title="Chơi lại" aria-label="Chơi lại">
       <RotateCcw size={14} /><span class="text">Chơi lại</span>

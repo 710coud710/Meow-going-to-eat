@@ -49,7 +49,7 @@ Chỉ tối ưu khi số đo vượt ngân sách dưới đây. Pull request v�
 | Khoảng cách khung hình, bách phân vị 95 | ≤ 17,5 ms | 16,7–16,9 ms | 16,7–16,9 ms |
 | JS mỗi khung hình khi CPU chậm 6 lần, trung vị | ≤ 3 ms | 1,4 ms | 2,0 ms |
 | CPU của tiến trình đồ họa khi không có GPU | ≤ 25% | 37% | 15% |
-| Tổng JS sau nén gzip | ≤ 70 KB | 56 KB | 39 KB |
+| Tổng JS sau nén gzip | ≤ 70 KB | 56 KB | 41 KB |
 
 Khi ẩn phím ảo, khung game lớn gần gấp đôi. Trên máy không có GPU, CPU đồ họa khi đó là 22–27%, sát ngưỡng (bản Vue: 50%). Hãy đo lại trường hợp này trước khi thêm hiệu ứng phủ lên canvas.
 

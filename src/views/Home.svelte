@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { HINTS } from '../components/game/hints'
   import Cat from '../components/icons/Cat.svelte'
   import Fish from '../components/icons/Fish.svelte'
   import Moon from '../components/icons/Moon.svelte'
@@ -72,27 +73,52 @@
     {/each}
   </div>
 
-  <div class="cat-row">
-    <div class="heading">
-      <span class="step">02</span>
-      <h2>CHỌN MÈO</h2>
+  <div class="options">
+    <div>
+      <div class="heading">
+        <span class="step">02</span>
+        <h2>CHỌN MÈO</h2>
+      </div>
+      <div class="tiles">
+        {#each CATS as { skin, name } (skin)}
+          <button
+            class={['tile', { selected: game.skin === skin }]}
+            aria-pressed={game.skin === skin}
+            onclick={() => game.setSkin(skin)}
+          >
+            <span class="tile-icon"><Cat {skin} /></span>
+            {name}
+          </button>
+        {/each}
+      </div>
     </div>
-    <div class="cats">
-      {#each CATS as { skin, name } (skin)}
-        <button
-          class={['cat', { selected: game.skin === skin }]}
-          aria-pressed={game.skin === skin}
-          onclick={() => game.setSkin(skin)}
-        >
-          <span class="cat-icon"><Cat {skin} /></span>
-          {name}
-        </button>
-      {/each}
+    <div>
+      <div class="heading">
+        <span class="step">03</span>
+        <h2>GỢI Ý KHI GÕ</h2>
+      </div>
+      <div class="tiles">
+        {#each HINTS as { id, name, Icon } (id)}
+          <button
+            class={['tile', { selected: game.hint === id }]}
+            aria-pressed={game.hint === id}
+            onclick={() => game.setHint(id)}
+          >
+            <span class="tile-icon"><Icon size={28} strokeWidth={1.6} /></span>
+            {name}
+          </button>
+        {/each}
+      </div>
     </div>
     <button class="play" onclick={() => play(game.levelId)}>
       CHƠI NGAY <span class="arrow">→</span>
     </button>
   </div>
+  {#if game.hint !== 'keyboard'}
+    <p class="touch-note">
+      Chơi bằng chạm? Hãy chọn gợi ý <strong>Bàn phím</strong> để có phím bấm.
+    </p>
+  {/if}
 </section>
 
 <p class="tip">Dùng Unikey? Hãy chuyển sang chữ <kbd>E</kbd> trước khi chơi.</p>
@@ -326,23 +352,23 @@
     background: #b76d4c;
   }
 
-  .cat-row {
+  .options {
     margin-top: 20px;
     padding-top: 18px;
     display: grid;
-    grid-template-columns: 150px 1fr 170px;
-    align-items: center;
-    gap: 18px;
+    grid-template-columns: auto 1fr 170px;
+    align-items: end;
+    gap: 18px 48px;
     border-top: 1px solid var(--card-border);
   }
-  .cat-row .heading {
-    margin: 0;
+  .options .heading {
+    margin-bottom: 10px;
   }
-  .cats {
+  .tiles {
     display: flex;
     gap: 10px;
   }
-  .cat {
+  .tile {
     width: 78px;
     height: 68px;
     padding: 4px 0;
@@ -355,13 +381,15 @@
     font-size: 11px;
     font-weight: 700;
   }
-  .cat.selected {
+  .tile.selected {
     border-color: #b76d4c;
     box-shadow: inset 0 0 0 1px #b76d4c;
   }
-  .cat-icon {
+  .tile-icon {
     width: 46px;
     height: 40px;
+    display: grid;
+    place-items: center;
   }
   .play {
     height: 48px;
@@ -387,6 +415,20 @@
     background: #f5d98d;
     color: #4b6657;
     font-size: 18px;
+  }
+
+  /* Chỉ hiện trên máy dùng cảm ứng */
+  .touch-note {
+    display: none;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .touch-note {
+      display: block;
+    }
   }
 
   .tip {
@@ -427,10 +469,13 @@
       padding: 18px 15px;
     }
     .levels,
-    .cat-row {
+    .options {
       grid-template-columns: 1fr;
     }
-    .cats {
+    .options {
+      align-items: stretch;
+    }
+    .tiles {
       justify-content: center;
     }
   }

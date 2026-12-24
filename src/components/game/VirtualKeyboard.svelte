@@ -1,20 +1,9 @@
 <script lang="ts">
+  import { FINGERS, fingerIndex, ROWS } from './fingers'
+
   let { activeChar, onpress }: { activeChar: string; onpress: (key: string) => void } = $props()
 
-  const ROWS = [[...'qwertyuiop'], [...'asdfghjkl'], [...'zxcvbnm']]
-
-  // Màu theo ngón tay nên dùng khi gõ 10 ngón.
-  const FINGERS: [keys: string, color: string][] = [
-    ['qaz', '#ec4899'],
-    ['wsx', '#a855f7'],
-    ['edc', '#3b82f6'],
-    ['rfvtgb', '#06b6d4'],
-    ['yhnujm', '#10b981'],
-    ['ik', '#84cc16'],
-    ['ol', '#eab308'],
-    ['p', '#f97316'],
-  ]
-  const fingerColor = (key: string) => FINGERS.find(([keys]) => keys.includes(key))?.[1]
+  const fingerColor = (key: string) => FINGERS[fingerIndex(key)]?.color
 
   function press(e: PointerEvent, key: string) {
     e.preventDefault() // không cướp tiêu điểm của bàn phím thật
@@ -25,7 +14,7 @@
 <div class="keyboard" role="group" aria-label="Bàn phím ảo">
   {#each ROWS as row, i (i)}
     <div class="row">
-      {#each row as key (key)}
+      {#each [...row] as key (key)}
         <button
           class={['key', { target: key === activeChar }]}
           style:border-bottom-color={fingerColor(key)}

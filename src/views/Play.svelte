@@ -4,6 +4,7 @@
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
   import { onMount, untrack } from 'svelte'
   import GameOverModal from '../components/game/GameOverModal.svelte'
+  import Hands from '../components/game/Hands.svelte'
   import Hud from '../components/game/Hud.svelte'
   import VirtualKeyboard from '../components/game/VirtualKeyboard.svelte'
   import Button from '../components/ui/Button.svelte'
@@ -115,7 +116,7 @@
 <svelte:window {onkeydown} onblur={pause} />
 <svelte:document onvisibilitychange={() => document.hidden && pause()} />
 
-<div class={['stage', { 'has-keyboard': game.showKeyboard }]}>
+<div class={['stage', { 'has-hint': game.hint !== 'none' }]}>
   <section class="card" aria-label="Màn chơi của Miu">
     <canvas bind:this={canvas}></canvas>
     <Hud
@@ -149,8 +150,10 @@
     {/if}
   </section>
 
-  {#if game.showKeyboard}
+  {#if game.hint === 'keyboard'}
     <VirtualKeyboard {activeChar} onpress={press} />
+  {:else if game.hint === 'hands'}
+    <Hands {activeChar} />
   {/if}
 </div>
 
@@ -170,7 +173,7 @@
     justify-content: center;
     container-type: size;
   }
-  .stage.has-keyboard {
+  .stage.has-hint {
     justify-content: space-evenly;
   }
 
@@ -187,7 +190,7 @@
     box-shadow: 0 16px 48px rgba(80, 65, 32, 0.12);
     container-type: inline-size;
   }
-  .has-keyboard .card {
+  .has-hint .card {
     width: min(100cqw, 70cqh * 1000 / 560);
   }
   canvas {
