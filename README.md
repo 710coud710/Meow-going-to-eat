@@ -33,6 +33,14 @@ npm run dev
 - Trên điện thoại, chọn gợi ý **Bàn phím** rồi chạm vào phím.
 - Nếu dùng Unikey, chuyển sang chữ **E** trước khi chơi.
 
+## Đưa lên GitHub Pages
+
+Mỗi lần đẩy code lên `master`, [deploy.yml](.github/workflows/deploy.yml) chạy test, build game rồi đưa lên GitHub Pages. Test hỏng thì trang cũ được giữ nguyên.
+
+Chỉ cần thiết lập một lần: vào **Settings > Pages**, đặt **Source** thành **GitHub Actions**. Nếu để "Deploy from a branch", trang chỉ hiện nội dung file README này.
+
+Kho mã riêng tư cần gói GitHub Pro trở lên mới dùng được GitHub Pages; với gói miễn phí, kho mã phải công khai.
+
 ## Tài liệu
 
 - [Nguyên tắc](specs/constitution.md): các quy tắc mọi thay đổi phải tuân theo.

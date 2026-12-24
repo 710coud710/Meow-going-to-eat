@@ -63,7 +63,7 @@ Làm lại giao diện bằng Svelte, đồng thời sửa toàn bộ lỗi đã
 
 ## Giai đoạn 5: Cần người và thiết bị thật
 
-- [ ] Chạy test trên Node 22 và 24.
+- [ ] Chạy test trên Node 22.
 - [ ] Thử với Unikey đang bật Telex.
 - [ ] Chơi trên điện thoại thật.
 - [ ] Hỏi người mới tập gõ xem gợi ý ngón tay có dễ hiểu không.

@@ -129,7 +129,7 @@ Kiểm tra trên bản Svelte bằng Chrome chạy ẩn và bằng test tự đ�
 | FR-19 | Đạt | trình duyệt, test |
 | FR-20 | Đạt; khung game vẫn đúng tỉ lệ ở cả 6 cỡ màn hình | ảnh chụp, test |
 | NFR-01 | Đạt khi bật phím ảo; sát ngưỡng khi ẩn phím ảo trên máy không có GPU | đo hiệu năng |
-| NFR-02 | Đạt trên Node 26; chưa chạy trên Node 22 và 24 | test |
+| NFR-02 | Đạt trên Node 26 (Windows) và Node 24 (Linux); chưa chạy trên Node 22 | test |
 | NFR-03 | Đạt | trình duyệt, test |
 
 ## Quyết định đã chọn
