@@ -1,10 +1,10 @@
-export type GameMode = 'letters' | 'words'
-
-export type ItemType = 'food' | 'obstacle'
+export type Skin = 'orange' | 'black' | 'white'
 
 export interface LevelStage {
+  /** Điểm cần đạt để vào giai đoạn này. */
   scoreThreshold: number
-  stageName: string
+  /** Tốc độ gõ của người chơi mà giai đoạn này nhắm tới. Xem "Màn chơi" trong specs/spec.md. */
+  targetWpm: number
   pool: string[]
   speed: number
   spawnIntervalMs: number
@@ -16,31 +16,21 @@ export interface LevelConfig {
   name: string
   difficultyBadge: string
   subtitle: string
-  description: string
-  mode: GameMode
-  stages: LevelStage[]
-  bgColor: string
-  groundColor: string
+  stages: [LevelStage, ...LevelStage[]]
 }
 
 export interface GameItem {
   id: number
-  type: ItemType
+  type: 'food' | 'obstacle'
+  icon: 'fish' | 'drumstick' | 'cactus' | 'wood'
   x: number
   y: number
-  width: number
-  height: number
-  label: string // Character or word to type
-  typedLength: number // Characters typed so far
-  points: number
-  icon: string
-  color: string
-  isTarget?: boolean
-  defeated?: boolean
-  isReady?: boolean // Gõ xong chữ, đợi đồ ăn đến gần mèo mới nhảy
+  label: string
+  /** Số ký tự đã gõ đúng. */
+  typed: number
+  /** active: đang chờ gõ; ready: gõ xong, chờ mèo chạm tới; passing: chỉ còn trôi khỏi màn hình. */
+  state: 'active' | 'ready' | 'passing'
 }
-
-export type CatAction = 'run' | 'jump' | 'eat' | 'hurt' | 'super'
 
 export interface Particle {
   x: number
@@ -48,18 +38,27 @@ export interface Particle {
   vx: number
   vy: number
   life: number
-  maxLife: number
   color: string
   size: number
-  text?: string
 }
 
 export interface FloatingText {
-  id: number
   x: number
   y: number
   text: string
   color: string
   life: number
-  maxLife: number
+}
+
+/** Những gì engine cần từ nơi lưu điểm. GameState thỏa interface này; test dùng object thường. */
+export interface GameSession {
+  readonly score: number
+  readonly lives: number
+  readonly combo: number
+  startSession(levelId: number): void
+  addScore(points: number): void
+  registerTypingKey(correct: boolean): void
+  loseLife(): void
+  breakCombo(): void
+  addTypingTime(ms: number): void
 }

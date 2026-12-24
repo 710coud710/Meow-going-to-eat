@@ -1,6 +1,6 @@
 {
   "recommendations": [
-    "Vue.volar",
+    "svelte.svelte-vscode",
     "vitest.explorer",
     "dbaeumer.vscode-eslint",
     "EditorConfig.EditorConfig",
